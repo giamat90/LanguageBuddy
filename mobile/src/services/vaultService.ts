@@ -49,6 +49,17 @@ export async function fetchVault(
   return { items: rows.map(mapRow), total: countRow?.c ?? 0 };
 }
 
+/** Every saved word, newest first: what the vault search filters (TASK-082). A vault holds hundreds of words. */
+export async function fetchAllVault(): Promise<VaultItem[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<VocabRow>(
+    `SELECT id, word, article, translation_it, translation_en, part_of_speech, retention_score, next_review_at
+       FROM vocabulary_items
+       ORDER BY first_seen_at DESC`,
+  );
+  return rows.map(mapRow);
+}
+
 interface VocabDetailRow {
   id: string;
   word: string;

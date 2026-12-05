@@ -6,6 +6,7 @@ import { coerceNativeLanguage, offeredLanguages, SUPPORTED_NATIVE_LANGUAGES } fr
 import { pickNextWord } from '../../src/data/dailyWord';
 import { TOPIC_KEYS } from '../../src/lib/topics';
 import { current } from '../../test-support/appExpectations';
+import { filterVault, vaultSearchFields } from '../../src/lib/vaultSearch';
 
 describe('the active word bank', () => {
   it('has the expected number of words per level (prevents a half-built or wrong bank)', () => {
@@ -114,5 +115,16 @@ describe('the daily word', () => {
     expect(a.entry.word).toBe(b.entry.word);
     expect(a.entry.topic_domain).toBe('food');
     expect(a.outsideTopics).toBe(false);
+  });
+});
+
+describe('vault search (TASK-082)', () => {
+  it('finds the A1 sample word by its headword and by its Italian meaning', () => {
+    const pack = getActivePack();
+    const items = allEntries().filter((e) => e.level === 'A1').map((e) => e.entry);
+    const sample = items.find((e) => e.word === current().sampleWord.A1)!;
+    const fields = (e: typeof sample) => vaultSearchFields({ word: e.word, article: e.article ?? null }, e.meaning_it, pack);
+    expect(filterVault(items, sample.word, fields)[0].word).toBe(sample.word);
+    expect(filterVault(items, sample.meaning_it, fields).map((e) => e.word)).toContain(sample.word);
   });
 });

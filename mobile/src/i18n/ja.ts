@@ -238,6 +238,9 @@ const ja: Record<keyof typeof it, string> = {
   settings_notif_open_system_settings: `システム設定を開く`,
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `統計`,
+  vault_search_placeholder: `単語または訳語を検索`,
+  vault_search_clear: `検索をクリア`,
+  vault_search_empty: `「%{query}」に一致する保存済みの単語はありません`,
   stats_title: `あなたの進捗`,
   stats_saved: `保存した単語`,
   stats_mastered: `習得済み`,

@@ -238,6 +238,9 @@ const pl: Record<keyof typeof it, string> = {
   settings_notif_open_system_settings: `Otwórz ustawienia systemu`,
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `Statystyki`,
+  vault_search_placeholder: `Szukaj słowa lub tłumaczenia`,
+  vault_search_clear: `Wyczyść wyszukiwanie`,
+  vault_search_empty: `Żadne zapisane słowo nie pasuje do „%{query}”`,
   stats_title: `Twoje postępy`,
   stats_saved: `Zapisane słowa`,
   stats_mastered: `Opanowane`,

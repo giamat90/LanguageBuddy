@@ -1,7 +1,7 @@
 import { getDb, _resetDbForTests } from '../src/data/db';
 import { submitOnboarding } from '../src/services/profileService';
 import { fetchTodayWord, saveWord } from '../src/services/wordService';
-import { fetchVault, fetchVaultWord } from '../src/services/vaultService';
+import { fetchVault, fetchVaultWord, fetchAllVault } from '../src/services/vaultService';
 import { allEntries } from '../src/data/wordbank';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -56,5 +56,24 @@ describe('fetchVaultWord', () => {
     expect(detail).not.toBeNull();
     expect(detail!.exampleEn).toBe(bankEntry.example_en);
     expect(detail!.culturalNoteEn).toBe(bankEntry.cultural_note_en);
+  });
+});
+
+describe('fetchAllVault (TASK-082)', () => {
+  it('returns every saved word, newest first, beyond one page', async () => {
+    await submitOnboarding({ cefr_level: 'A1', topic_preferences: PREFS });
+    const db = await getDb();
+    for (let i = 0; i < 25; i++) {
+      await db.runAsync(
+        `INSERT INTO vocabulary_items (id, word, source, times_seen, times_used, retention_score, first_seen_at, next_review_at)
+         VALUES (?, ?, 'daily', 1, 0, 0.5, ?, ?)`,
+        [`id${i}`, `Wort${i}`, new Date(Date.UTC(2026, 0, 1 + i)).toISOString(), new Date().toISOString()],
+      );
+    }
+    const all = await fetchAllVault();
+    expect(all).toHaveLength(25);
+    expect(all[0].word).toBe('Wort24');
+    expect(all[24].word).toBe('Wort0');
+    expect((await fetchVault(1)).items).toHaveLength(20);
   });
 });

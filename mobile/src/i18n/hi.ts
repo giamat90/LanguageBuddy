@@ -238,6 +238,9 @@ const hi: Record<keyof typeof it, string> = {
   settings_notif_open_system_settings: `सिस्टम सेटिंग्स खोलें`,
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `आंकड़े`,
+  vault_search_placeholder: `शब्द या अनुवाद खोजें`,
+  vault_search_clear: `खोज साफ़ करें`,
+  vault_search_empty: `“%{query}” से मेल खाने वाला कोई सहेजा गया शब्द नहीं मिला`,
   stats_title: `आपकी प्रगति`,
   stats_saved: `सहेजे गए शब्द`,
   stats_mastered: `सीखे हुए`,

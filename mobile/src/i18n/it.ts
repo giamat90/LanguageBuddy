@@ -236,6 +236,9 @@ export default {
   settings_notif_open_system_settings: 'Apri le impostazioni di sistema',
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `Statistiche`,
+  vault_search_placeholder: `Cerca una parola o una traduzione`,
+  vault_search_clear: `Cancella la ricerca`,
+  vault_search_empty: `Nessuna parola salvata corrisponde a “%{query}”`,
   stats_title: `I tuoi progressi`,
   stats_saved: `Parole salvate`,
   stats_mastered: `Padroneggiate`,

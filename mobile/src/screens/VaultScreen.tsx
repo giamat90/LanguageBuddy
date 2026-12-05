@@ -1,6 +1,6 @@
-import React, { useEffect, useCallback, useState } from 'react';
+import React, { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, FlatList, ActivityIndicator, TouchableOpacity, StyleSheet,
+  View, Text, TextInput, FlatList, ActivityIndicator, TouchableOpacity, StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -11,7 +11,7 @@ import { useListPinyin } from '../hooks/useListPinyin';
 import { t } from '../i18n';
 import { localizedText } from '../i18n/wordContent';
 import { useUserStore } from '../store/useUserStore';
-import { fetchVault } from '../services/vaultService';
+import { fetchVault, fetchAllVault } from '../services/vaultService';
 import { dueCount } from '../services/reviewService';
 import { useVaultStore } from '../store/useVaultStore';
 import { VaultItem } from '../types/domain';
@@ -21,6 +21,9 @@ import SpeakButton from '../components/ui/SpeakButton';
 import { useSpeech } from '../hooks/useSpeech';
 import { speechText } from '../lib/speech';
 import { hasGrammarDrill } from '../lib/grammar';
+import { filterVault, vaultSearchFields } from '../lib/vaultSearch';
+import { getActivePack } from '../languages';
+import type { NativeLanguage } from '../i18n/language';
 
 const storage = new MMKV({ id: 'vault-store' });
 const CACHE_KEY = 'vault_cache';
@@ -52,11 +55,16 @@ function RetentionBar({ score }: { score: number }) {
   );
 }
 
+/** The meaning a row shows, in the learner's language: also what the search matches. */
+function rowMeaning(lang: NativeLanguage, item: VaultItem): string | null {
+  return localizedText(lang, 'meaning', { word: item.word }, item.translationIt, item.translationEn);
+}
+
 const VaultRow = React.memo(function VaultRow({ item, speaking, onPress, onSpeak }: {
   item: VaultItem; speaking: boolean; onPress: () => void; onSpeak: (item: VaultItem) => void;
 }) {
   const lang = useUserStore((s) => s.nativeLanguage);
-  const translation = localizedText(lang, 'meaning', { word: item.word }, item.translationIt, item.translationEn);
+  const translation = rowMeaning(lang, item);
   const pinyin = useListPinyin(item.word);
   return (
     <View style={styles.row}>
@@ -102,6 +110,12 @@ export default function VaultScreen() {
   const { items, page, total, isLoading, error, appendItems, nextPage, setLoading, setError, reset } = useVaultStore();
   const [due, setDue] = useState(0);
   const { speakingId, toggle, stop } = useSpeech();
+  const lang = useUserStore((s) => s.nativeLanguage);
+  // Search (TASK-082): the whole vault is loaded once per query session and filtered in memory.
+  const [query, setQuery] = useState('');
+  const [allItems, setAllItems] = useState<VaultItem[] | null>(null);
+  const searchRequest = useRef(0);
+  const searching = query.trim().length > 0;
   const onSpeak = useCallback(
     (item: VaultItem) => toggle(item.id, speechText(item.word, item.article)),
     [toggle],
@@ -138,17 +152,46 @@ export default function VaultScreen() {
     }
   }, []);
 
+  const loadAll = useCallback(async () => {
+    const request = ++searchRequest.current;
+    try {
+      const all = await fetchAllVault();
+      if (request === searchRequest.current) setAllItems(all);
+    } catch (e) {
+      console.error('[Vault] search load failed:', e);
+      if (request === searchRequest.current) setError(t('vault_error'));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (searching && allItems === null) loadAll();
+  }, [searching, allItems, loadAll]);
+
+  const results = useMemo(() => {
+    if (!searching) return items;
+    const pack = getActivePack();
+    return filterVault(
+      allItems ?? [],
+      query,
+      (item) => vaultSearchFields(item, rowMeaning(lang, item), pack),
+      pack.fold,
+    );
+  }, [searching, items, allItems, query, lang]);
+
   // Refresh whenever the screen regains focus (e.g. after saving today's word).
   useFocusEffect(
     useCallback(() => {
       loadPage(1);
+      // A word saved or removed meanwhile must reach the search too.
+      searchRequest.current++;
+      setAllItems(null);
       dueCount().then(setDue).catch(() => setDue(0));
       return stop;
     }, [loadPage, stop]),
   );
 
   const handleEndReached = () => {
-    if (isLoading || items.length >= total) return;
+    if (searching || isLoading || items.length >= total) return;
     const nextPageNum = page + 1;
     nextPage();
     loadPage(nextPageNum);
@@ -245,6 +288,33 @@ export default function VaultScreen() {
         ) : null}
       </View>
 
+      {total > 0 || searching ? (
+        <View style={styles.searchRow}>
+          <TextInput
+            testID="vault-search"
+            style={[typography.body, styles.searchInput]}
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('vault_search_placeholder')}
+            placeholderTextColor={colors.muted}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            accessibilityLabel={t('vault_search_placeholder')}
+          />
+          {query.length > 0 ? (
+            <TouchableOpacity
+              onPress={() => setQuery('')}
+              style={styles.iconButton}
+              accessibilityRole="button"
+              accessibilityLabel={t('vault_search_clear')}
+            >
+              <Text style={[typography.body, { color: colors.muted }]}>✕</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      ) : null}
+
       <Divider />
 
       {error ? (
@@ -263,7 +333,8 @@ export default function VaultScreen() {
       ) : null}
 
       <FlatList
-        data={items}
+        data={results}
+        keyboardShouldPersistTaps="handled"
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <VaultRow
@@ -274,7 +345,15 @@ export default function VaultScreen() {
           />
         )}
         ListEmptyComponent={
-          isLoading ? null : (
+          searching ? (
+            allItems === null ? null : (
+              <View style={styles.empty}>
+                <Text style={[typography.body, { color: colors.muted, textAlign: 'center' }]}>
+                  {t('vault_search_empty', { query: query.trim() })}
+                </Text>
+              </View>
+            )
+          ) : isLoading ? null : (
             <View style={styles.empty}>
               <Text style={[typography.body, { color: colors.muted, textAlign: 'center' }]}>
                 {t('vault_empty')}
@@ -328,6 +407,23 @@ const styles = StyleSheet.create({
   },
   actionReview: {
     backgroundColor: colors.goldLight,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    paddingLeft: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    backgroundColor: colors.cream,
+  },
+  searchInput: {
+    flex: 1,
+    minHeight: 44,
+    color: colors.ink,
+    paddingVertical: 8,
   },
   errorRow: {
     flexDirection: 'row',

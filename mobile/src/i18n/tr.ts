@@ -238,6 +238,9 @@ const tr: Record<keyof typeof it, string> = {
   settings_notif_open_system_settings: `Sistem ayarlarını aç`,
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `İstatistikler`,
+  vault_search_placeholder: `Kelime veya çeviri ara`,
+  vault_search_clear: `Aramayı temizle`,
+  vault_search_empty: `“%{query}” ile eşleşen kayıtlı kelime yok`,
   stats_title: `İlerlemen`,
   stats_saved: `Kaydedilen kelimeler`,
   stats_mastered: `Öğrenilen`,

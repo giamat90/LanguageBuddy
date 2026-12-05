@@ -238,6 +238,9 @@ const ar: Record<keyof typeof it, string> = {
   settings_notif_open_system_settings: `فتح إعدادات النظام`,
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `الإحصائيات`,
+  vault_search_placeholder: `ابحث عن كلمة أو ترجمة`,
+  vault_search_clear: `امسح البحث`,
+  vault_search_empty: `لا توجد كلمة محفوظة تطابق «%{query}»`,
   stats_title: `تقدّمك`,
   stats_saved: `الكلمات المحفوظة`,
   stats_mastered: `متقنة`,

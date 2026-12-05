@@ -238,6 +238,9 @@ const uk: Record<keyof typeof it, string> = {
   settings_notif_open_system_settings: `Відкрити налаштування системи`,
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `Статистика`,
+  vault_search_placeholder: `Знайти слово або переклад`,
+  vault_search_clear: `Очистити пошук`,
+  vault_search_empty: `Немає збережених слів за запитом «%{query}»`,
   stats_title: `Ваш прогрес`,
   stats_saved: `Збережені слова`,
   stats_mastered: `Засвоєні`,

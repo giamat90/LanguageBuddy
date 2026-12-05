@@ -238,6 +238,9 @@ const pt: Record<keyof typeof it, string> = {
   settings_notif_open_system_settings: `Abrir as configurações do sistema`,
   // Statistics screen and daily-word topics (TASK-027)
   vault_stats_cta: `Estatísticas`,
+  vault_search_placeholder: `Buscar uma palavra ou uma tradução`,
+  vault_search_clear: `Limpar a busca`,
+  vault_search_empty: `Nenhuma palavra salva corresponde a “%{query}”`,
   stats_title: `O seu progresso`,
   stats_saved: `Palavras guardadas`,
   stats_mastered: `Dominadas`,

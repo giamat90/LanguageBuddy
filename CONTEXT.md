@@ -1,7 +1,7 @@
 # CONTEXT.md — GermanBuddy Codebase State
 
 **Updated by:** whoever pushes to `main` (Giacomo or Claude), **in the same push**
-**Last updated:** 2026-11-27
+**Last updated:** 2026-12-05
 **Current version:** 1.0.21 (versionCode 21): local AAB `Bundles/app-release-v1.0.21-21.aab` built 2026-11-22; the CI release `app=de` (production, completed) was accepted by Play the same day and tagged `de-v1.0.21`; earlier 1.0.20 (versionCode 20) was built locally on 2026-11-20 and uploaded manually to Play (contains TASK-035 to TASK-040; see Known Issues). Last version on Play: 1.0.18 (versionCode 18) released to the **Google Play production track** on 2026-11-18 by the CI release workflow; it contains TASK-030 (fix: app stuck in error after a notification tap, self-healing database handle). 1.0.17 (TASK-029, statistics drill-down) preceded it. Play held versionCodes 1, 2, 4, 9, 11–17 before this upload (read with `npm run check:play-version`). `LOCAL_FALLBACK_VERSION_CODE` in `mobile/app.config.js` is 19 for the next local build.
 
 > This file is the ground truth for what currently exists in the codebase.
@@ -22,7 +22,7 @@
 **Next milestone:** Roll out the internal-testing release, then promote it.
 
 - `main` (default branch, GitHub `giamat90/GermanBuddy`) holds everything described below.
-- Quality gate: `tsc --noEmit` clean; **2026 tests in 132 suites** pass (one skipped; local run on 2026-11-27, including TASK-076 to 078, 080 and 081). GitHub CI runs the type check and the
+- Quality gate: `tsc --noEmit` clean; **2043 tests in 133 suites** pass (one skipped; local run on 2026-12-05, including TASK-082). GitHub CI runs the type check and the
   tests on every push and pull request (green on all recent pushes).
 - Google Play: a draft internal-testing release with versionCode 11 (version name 1.0.11) was published by the CI
   release workflow on 2026-10-08 and rolled out to internal testing by the Product Owner. It was built **before TASK-022**
@@ -40,7 +40,7 @@ analytics. Everything lives on the phone.
 - **Statistics (TASK-027):** a 📊 icon in the Vocabolario header (next to the settings gear) opens `/(app)/stats`: saved words split into New / Learning / Mastered (same `tierOf` rules as the exercise engine), streak, reviews done and accuracy, and per-topic and per-CEFR-level bars of saved words against the bank size. Pure engine in `src/lib/stats.ts`, I/O in `statsService.ts`.
 - **Daily-word topics (TASK-027):** the topics chosen at onboarding now drive the daily word (before, they were stored and ignored) and can be changed in Settings (`components/ui/TopicPreferences.tsx`, saved at once, at least one must stay on, per-topic word counts at the learner's level). Active = preference >= 0.5; empty/garbage preferences mean all topics. If the chosen topics have no unused word at the level the word comes from another topic (C1/C2 have almost no food/shopping/home words). A change applies from the next new word, not to today's.
 - **Word of the day:** drawn deterministically per install from the bundled word bank; never repeats within a level until it is exhausted. Word card with article, IPA, meaning, example, cultural note.
-- **Vocabolario (home):** the saved-word list (dictionary style, review-date chips), word detail, buttons for today's word, Grammatica, Pratica, and Ripassa (when words are due).
+- **Vocabolario (home):** the saved-word list (dictionary style, review-date chips), word detail, buttons for today's word, Grammatica, Pratica, and Ripassa (when words are due). **Search (TASK-082):** a field under the buttons (hidden on an empty vault) filters the whole vault by headword (also with its article, and by pinyin in an app with a reading layer) or by the meaning the row shows in the UI language; case-, accent- and space-insensitive; headword matches first. Pure logic in `lib/vaultSearch.ts`, `fetchAllVault()` in `vaultService.ts`.
 - **Review ("Ripassa"):** spaced repetition (simplified SM-2, `src/data/srs.ts`) over due words, using the exercise engine (below), graded 0–1, with an in-session retry queue and a first-try summary.
 - **Free practice ("Pratica"):** pick a format (Mixed, Match, Multiple choice, Reorder the sentence, Find the mistake, Type the word) and train on saved words any time. **Schedule rule: practice never pushes a review later; only a miss lowers a word's score and can make it due sooner.** Never touches the streak or the review log.
 - **Grammar drill ("Grammatica"):** article picker (der/die/das) and case cloze (dativ/akkusativ/genitiv forms), weighted by per-rule mastery (`grammar_mastery` table).
@@ -116,6 +116,7 @@ All of these are on `main`. TASK-016 through the grammar drill were developed on
 
 | Task | Description | Date |
 |------|-------------|------|
+| TASK-082 | Vault search by word or translation (all apps): search field on the home screen, whole-vault filtering, ranking headword-prefix > headword > meaning, pinyin for Chinese. 3 new keys in 13 UI languages (checked by a native-speaker subagent, not by a human). Not yet tried on a phone. Spec: `tasks/TASK-082.md` | 2026-12-05 |
 | TASK-016 | Standalone offline conversion: removes the backend; on-device SQLite, bundled word bank, deterministic daily word, ported SRS/streak, local onboarding | 2026-09-04 |
 | (word bank) | Word bank expanded to 365+ words per CEFR level | 2026-09-04 |
 | (feature set) | App icon, dictionary-style home, word detail, backup/restore, opt-in AI | 2026-09-07 |

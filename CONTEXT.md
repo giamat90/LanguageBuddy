@@ -1,7 +1,7 @@
 # CONTEXT.md — GermanBuddy Codebase State
 
 **Updated by:** whoever pushes to `main` (Giacomo or Claude), **in the same push**
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-07
 **Current version:** **2026-12-06 release (TASK-083, search in the statistics word lists):** GermanBuddy 1.0.23 (versionCode 23) on **production**, completed (`de-v1.0.23`); SpanishBuddy 1.0.5 (5), FrenchBuddy 1.0.5 (5) and ChineseBuddy 1.0.3 (3) on **closed testing (alpha) as drafts** (`es-v1.0.5`, `fr-v1.0.5`, `zh-v1.0.3`); no release notes; the Spanish/French/Chinese drafts of the 12-05 release (4, 4, 2) were never rolled out. Earlier: **2026-12-05 release (TASK-082, vault search):** GermanBuddy 1.0.22 (versionCode 22) on **production**, completed (`de-v1.0.22`); SpanishBuddy 1.0.4 (4), FrenchBuddy 1.0.4 (4) and ChineseBuddy 1.0.2 (2) on **closed testing (alpha) as drafts** (`es-v1.0.4`, `fr-v1.0.4`, `zh-v1.0.2`) after a production upload was refused by Play ("Precondition check failed": no production access yet); none has release notes. Earlier: 1.0.21 (versionCode 21): local AAB `Bundles/app-release-v1.0.21-21.aab` built 2026-11-22; the CI release `app=de` (production, completed) was accepted by Play the same day and tagged `de-v1.0.21`; earlier 1.0.20 (versionCode 20) was built locally on 2026-11-20 and uploaded manually to Play (contains TASK-035 to TASK-040; see Known Issues). Last version on Play: 1.0.18 (versionCode 18) released to the **Google Play production track** on 2026-11-18 by the CI release workflow; it contains TASK-030 (fix: app stuck in error after a notification tap, self-healing database handle). 1.0.17 (TASK-029, statistics drill-down) preceded it. Play held versionCodes 1, 2, 4, 9, 11–17 before this upload (read with `npm run check:play-version`). `LOCAL_FALLBACK_VERSION_CODE` in `mobile/app.config.js` is 19 for the next local build.
 
 > This file is the ground truth for what currently exists in the codebase.
@@ -116,6 +116,7 @@ All of these are on `main`. TASK-016 through the grammar drill were developed on
 
 | Task | Description | Date |
 |------|-------------|------|
+| TASK-084 | Word catalog (📖): search field and an "all levels" entry in the level filter (found on the phone: TASK-083 had left the catalog out). Not released yet. Spec: `tasks/TASK-084.md` | 2026-12-07 |
 | TASK-083 | Same search in the word lists behind the statistics (`StatsWordsScreen`: tier, saved, level and topic lists); shared `components/ui/SearchField.tsx`; new key `stats_search_empty` in 13 languages (machine-written, not reviewed by a native agent or a human). Released 2026-12-06 (see Current version). Spec: `tasks/TASK-083.md` | 2026-12-06 |
 | TASK-082 | Vault search by word or translation (all apps): search field on the home screen, whole-vault filtering, ranking headword-prefix > headword > meaning, pinyin for Chinese. 3 new keys in 13 UI languages (checked by a native-speaker subagent, not by a human). Not yet tried on a phone. Spec: `tasks/TASK-082.md` | 2026-12-05 |
 | TASK-016 | Standalone offline conversion: removes the backend; on-device SQLite, bundled word bank, deterministic daily word, ported SRS/streak, local onboarding | 2026-09-04 |

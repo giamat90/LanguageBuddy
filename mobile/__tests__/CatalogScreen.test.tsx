@@ -180,4 +180,32 @@ describe('row status wording', () => {
     expect(r.getByTestId('filter-opt-status-new').props.accessibilityLabel)
       .toBe(t('stats_words_filter_a11y', { name: t('stats_new'), count: 1 }));
   });
+
+  describe('all levels and search (TASK-084)', () => {
+    it('offers "all levels", counts the whole bank, and the reset goes back to the own level', async () => {
+      const r = render(<CatalogScreen />);
+      await ready(r);
+      choose(r, 'filter-opt-level-all');
+      const total = buildCatalog({ level: null, topic: null }, null, new Map()).total;
+      await waitFor(() => expect(r.getByTestId('catalog-count').props.children).toBe(countText(total)));
+      expect(r.getByTestId('filter-summary').props.children).toBe(t('stats_words_all_levels'));
+      fireEvent.press(r.getByTestId('filter-reset'));
+      await waitFor(() => expect(r.getByTestId('catalog-count').props.children).toBe(countText(WORD_BANK.B1.length)));
+    });
+
+    it('searches the list by word, then by shown meaning, across all levels, and clears', async () => {
+      const r = render(<CatalogScreen />);
+      await ready(r);
+      choose(r, 'filter-opt-level-all');
+      const word = WORD_BANK.A1[0];
+      fireEvent.changeText(r.getByTestId('catalog-search'), word.word);
+      await waitFor(() => expect(r.getAllByText(word.word).length).toBeGreaterThanOrEqual(1));
+      fireEvent.changeText(r.getByTestId('catalog-search'), word.meaning_it);
+      await waitFor(() => expect(r.getAllByText(word.word).length).toBeGreaterThanOrEqual(1));
+      fireEvent.changeText(r.getByTestId('catalog-search'), 'zzzqqq');
+      expect(r.getByText(t('stats_search_empty', { query: 'zzzqqq' }))).toBeTruthy();
+      fireEvent.press(r.getByLabelText(t('vault_search_clear')));
+      expect(r.queryByText(t('stats_search_empty', { query: 'zzzqqq' }))).toBeNull();
+    });
+  });
 });

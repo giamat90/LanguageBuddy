@@ -19,6 +19,9 @@ import type { CefrLevel } from '../data/wordbank';
 import { getActivePack } from '../languages';
 import { coerceLevel } from '../lib/levels';
 import { TOPICS } from '../lib/topics';
+import SearchField from '../components/ui/SearchField';
+import { localizedText } from '../i18n/wordContent';
+import { filterVault, vaultSearchFields } from '../lib/vaultSearch';
 
 const EMPTY: ReadonlyMap<string, SavedState> = new Map();
 
@@ -27,13 +30,16 @@ export default function CatalogScreen() {
   const router = useRouter();
   const ownLevel = useUserStore((s) => s.cefrLevel);
   const ownLevelKey = coerceLevel(ownLevel);
-  const [level, setLevel] = useState<CefrLevel>(ownLevelKey);
+  // null = all levels (TASK-084).
+  const [level, setLevel] = useState<CefrLevel | null>(ownLevelKey);
   const oneLevel = getActivePack().levels.length === 1;
   const [topic, setTopic] = useState<string | null>(null);
   const [status, setStatus] = useState<CatalogStatus | null>(null);
   const [saved, setSaved] = useState<ReadonlyMap<string, SavedState> | null>(null);
   const [failed, setFailed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const lang = useUserStore((s) => s.nativeLanguage);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -57,18 +63,34 @@ export default function CatalogScreen() {
   const levelCounts = useMemo(() => scopeCounts('level', { level: null, topic }, saved ?? EMPTY), [topic, saved]);
   const topicCounts = useMemo(() => scopeCounts('topic', { level, topic: null }, saved ?? EMPTY), [level, saved]);
   const sections = [
-    ...(oneLevel ? [] : [levelSection(levelCounts, level, (k) => { if (k) setLevel(k as CefrLevel); }, false)]),
+    ...(oneLevel ? [] : [levelSection(levelCounts, level, (k) => setLevel(k as CefrLevel | null), true)]),
     topicSection(topicCounts, topic, setTopic),
     statusSection(view, status, setStatus),
   ];
   // The level always has a value, so it is not counted as an "active" filter.
   const activeCount = (topic ? 1 : 0) + (status ? 1 : 0);
   const summary = filterSummary([
-    level !== ownLevelKey || topic || status ? level : null,
+    level !== ownLevelKey || topic || status ? (level ?? t('stats_words_all_levels')) : null,
     topic ? t(TOPICS.find((x) => x.key === topic)?.labelKey ?? 'catalog_all') : null,
     status ? statusLabel(status) : null,
   ]);
   const resetFilters = () => { setLevel(ownLevelKey); setTopic(null); setStatus(null); };
+
+  // The search narrows what the filters left; it matches the meaning the row shows (level included).
+  const shown = useMemo(() => {
+    if (!query.trim()) return view.entries;
+    const pack = getActivePack();
+    return filterVault(
+      view.entries,
+      query,
+      (e) => vaultSearchFields(
+        e,
+        localizedText(lang, 'meaning', { word: e.word, level: e.level }, e.translationIt, e.translationEn),
+        pack,
+      ),
+      pack.fold,
+    );
+  }, [view, query, lang]);
 
   const open = useCallback(
     (id: string) => router.push({ pathname: '/(app)/word', params: { id } }),
@@ -105,6 +127,7 @@ export default function CatalogScreen() {
         onReset={resetFilters}
       />
 
+      {saved ? <SearchField value={query} onChange={setQuery} testID="catalog-search" /> : null}
       <Divider />
 
       {failed ? (
@@ -123,13 +146,17 @@ export default function CatalogScreen() {
         <View style={styles.center}><ActivityIndicator color={colors.forest} /></View>
       ) : (
         <FlatList
-          data={view.entries}
+          data={shown}
           keyExtractor={(e: CatalogEntry) => e.key}
-          renderItem={({ item }) => <CatalogRow entry={item} showLevel={false} onOpen={open} onStart={start} />}
+          renderItem={({ item }) => <CatalogRow entry={item} showLevel={level === null} onOpen={open} onStart={start} />}
           getItemLayout={(_, index) => ({ length: CATALOG_ROW_HEIGHT, offset: CATALOG_ROW_HEIGHT * index, index })}
           initialNumToRender={20}
           windowSize={10}
-          ListEmptyComponent={<Text style={[typography.body, styles.empty]}>{t('catalog_empty')}</Text>}
+          ListEmptyComponent={
+            <Text style={[typography.body, styles.empty]}>
+              {query.trim() ? t('stats_search_empty', { query: query.trim() }) : t('catalog_empty')}
+            </Text>
+          }
           contentContainerStyle={{ paddingBottom: 32 }}
         />
       )}

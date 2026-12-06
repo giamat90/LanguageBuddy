@@ -241,6 +241,7 @@ const hi: Record<keyof typeof it, string> = {
   vault_search_placeholder: `शब्द या अनुवाद खोजें`,
   vault_search_clear: `खोज साफ़ करें`,
   vault_search_empty: `“%{query}” से मेल खाने वाला कोई सहेजा गया शब्द नहीं मिला`,
+  stats_search_empty: `“%{query}” से मेल खाने वाला कोई शब्द नहीं मिला`,
   stats_title: `आपकी प्रगति`,
   stats_saved: `सहेजे गए शब्द`,
   stats_mastered: `सीखे हुए`,

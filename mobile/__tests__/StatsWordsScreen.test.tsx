@@ -203,4 +203,45 @@ describe('StatsWordsScreen', () => {
         .toBe(t('stats_progress', { saved: 1, total: WORD_BANK.A1.length }));
     });
   });
+
+  describe('search (TASK-083)', () => {
+    const cat = { ...item('2', 'Katze', 'mastered'), translationIt: 'gatto' };
+
+    it('filters a tier list by word or by the shown meaning, and clears', async () => {
+      fetchStatWords.mockResolvedValueOnce([item('1', 'Hund', 'mastered'), cat]);
+      const { findByTestId, queryByText, getByText, getByLabelText } = render(<StatsWordsScreen />);
+      fireEvent.changeText(await findByTestId('stats-words-search'), 'hun');
+      expect(getByText('Hund')).toBeTruthy();
+      expect(queryByText('Katze')).toBeNull();
+      fireEvent.changeText(await findByTestId('stats-words-search'), 'GATTO');
+      expect(getByText('Katze')).toBeTruthy();
+      expect(queryByText('Hund')).toBeNull();
+      fireEvent.press(getByLabelText(t('vault_search_clear')));
+      expect(getByText('Hund')).toBeTruthy();
+      expect(getByText('Katze')).toBeTruthy();
+    });
+
+    it('says so when nothing matches', async () => {
+      fetchStatWords.mockResolvedValueOnce([item('1', 'Hund', 'mastered')]);
+      const { findByTestId, getByText } = render(<StatsWordsScreen />);
+      fireEvent.changeText(await findByTestId('stats-words-search'), 'zzz');
+      expect(getByText(t('stats_search_empty', { query: 'zzz' }))).toBeTruthy();
+    });
+
+    it('has no search field when the list is empty', async () => {
+      fetchStatWords.mockResolvedValueOnce([]);
+      const { getByText, queryByTestId } = render(<StatsWordsScreen />);
+      await waitFor(() => expect(getByText(t('stats_words_empty'))).toBeTruthy());
+      expect(queryByTestId('stats-words-search')).toBeNull();
+    });
+
+    it('searches inside a level list of the whole bank, saved or not', async () => {
+      mockParams = { kind: 'level', value: 'A1' };
+      fetchSaved.mockResolvedValueOnce(new Map());
+      const first = WORD_BANK.A1[0];
+      const { findByTestId, getAllByText } = render(<StatsWordsScreen />);
+      fireEvent.changeText(await findByTestId('stats-words-search'), first.word);
+      expect(getAllByText(first.word).length).toBeGreaterThanOrEqual(1);
+    });
+  });
 });

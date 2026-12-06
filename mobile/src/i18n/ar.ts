@@ -241,6 +241,7 @@ const ar: Record<keyof typeof it, string> = {
   vault_search_placeholder: `ابحث عن كلمة أو ترجمة`,
   vault_search_clear: `امسح البحث`,
   vault_search_empty: `لا توجد كلمة محفوظة تطابق «%{query}»`,
+  stats_search_empty: `لا توجد كلمة تطابق «%{query}»`,
   stats_title: `تقدّمك`,
   stats_saved: `الكلمات المحفوظة`,
   stats_mastered: `متقنة`,

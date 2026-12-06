@@ -241,6 +241,7 @@ const es: Record<keyof typeof it, string> = {
   vault_search_placeholder: `Buscar una palabra o una traducción`,
   vault_search_clear: `Borrar la búsqueda`,
   vault_search_empty: `Ninguna palabra guardada coincide con «%{query}»`,
+  stats_search_empty: `Ninguna palabra coincide con «%{query}»`,
   stats_title: `Tu progreso`,
   stats_saved: `Palabras guardadas`,
   stats_mastered: `Dominadas`,

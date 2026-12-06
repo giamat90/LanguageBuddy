@@ -241,6 +241,7 @@ const tr: Record<keyof typeof it, string> = {
   vault_search_placeholder: `Kelime veya çeviri ara`,
   vault_search_clear: `Aramayı temizle`,
   vault_search_empty: `“%{query}” ile eşleşen kayıtlı kelime yok`,
+  stats_search_empty: `“%{query}” ile eşleşen kelime yok`,
   stats_title: `İlerlemen`,
   stats_saved: `Kaydedilen kelimeler`,
   stats_mastered: `Öğrenilen`,

@@ -241,6 +241,7 @@ const en: Record<keyof typeof it, string> = {
   vault_search_placeholder: `Search for a word or translation`,
   vault_search_clear: `Clear the search`,
   vault_search_empty: `No saved words match “%{query}”`,
+  stats_search_empty: `No words match “%{query}”`,
   stats_title: `Your progress`,
   stats_saved: `Saved words`,
   stats_mastered: `Mastered`,

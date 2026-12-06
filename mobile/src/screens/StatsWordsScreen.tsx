@@ -18,6 +18,10 @@ import { buildCatalog, scopeCounts, type CatalogEntry, type CatalogStatus, type 
 import { TOPICS } from '../lib/topics';
 import type { CefrLevel } from '../data/wordbank';
 import { getActivePack } from '../languages';
+import SearchField from '../components/ui/SearchField';
+import { useUserStore } from '../store/useUserStore';
+import { localizedText } from '../i18n/wordContent';
+import { filterVault, vaultSearchFields } from '../lib/vaultSearch';
 
 const TIER_LABEL: Record<StatTier, 'stats_mastered' | 'stats_learning' | 'stats_new'> = {
   mastered: 'stats_mastered', learning: 'stats_learning', new: 'stats_new',
@@ -52,6 +56,8 @@ export default function StatsWordsScreen() {
   const [secondary, setSecondary] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const lang = useUserStore((s) => s.nativeLanguage);
 
   const load = useCallback(async () => {
     if (!filter) { setLoaded({ kind: 'saved', entries: [] }); return; }
@@ -92,6 +98,22 @@ export default function StatsWordsScreen() {
       : { level: secondary as CefrLevel | null, topic: filter?.kind === 'topic' ? filter.key : null };
     return buildCatalog(scope, status, loaded.saved);
   }, [loaded, filter, status, secondary]);
+
+  // The search narrows what the other filters left; the row's own meaning (level included) is what it matches.
+  const shown = useMemo(() => {
+    if (!view || !query.trim()) return view?.entries ?? [];
+    const pack = getActivePack();
+    return filterVault(
+      view.entries,
+      query,
+      (e) => vaultSearchFields(
+        e,
+        localizedText(lang, 'meaning', { word: e.word, level: e.level }, e.translationIt, e.translationEn),
+        pack,
+      ),
+      pack.fold,
+    );
+  }, [view, query, lang]);
 
   // Chip numbers: words per level (topic list) or per topic (level list), ignoring status.
   const secondaryCounts = useMemo(() => {
@@ -161,6 +183,9 @@ export default function StatsWordsScreen() {
           onReset={() => { setSecondary(null); setStatus(null); }}
         />
       ) : null}
+      {view && (view.entries.length > 0 || query.length > 0) ? (
+        <SearchField value={query} onChange={setQuery} testID="stats-words-search" />
+      ) : null}
       <Divider />
 
       {failed ? (
@@ -179,14 +204,16 @@ export default function StatsWordsScreen() {
         <View style={styles.center}><ActivityIndicator color={colors.forest} /></View>
       ) : (
         <FlatList
-          data={view.entries}
+          data={shown}
           keyExtractor={(e) => e.key}
           renderItem={({ item }) => <CatalogRow entry={item} showLevel={filter?.kind === 'topic'} onOpen={open} onStart={isBank ? start : undefined} />}
           getItemLayout={(_, index) => ({ length: CATALOG_ROW_HEIGHT, offset: CATALOG_ROW_HEIGHT * index, index })}
           initialNumToRender={20}
           windowSize={10}
           ListEmptyComponent={
-            <Text style={[typography.body, styles.empty]}>{t('stats_words_empty')}</Text>
+            <Text style={[typography.body, styles.empty]}>
+              {query.trim() ? t('stats_search_empty', { query: query.trim() }) : t('stats_words_empty')}
+            </Text>
           }
           contentContainerStyle={{ paddingBottom: 32 }}
         />

@@ -241,6 +241,7 @@ const zh: Record<keyof typeof it, string> = {
   vault_search_placeholder: `搜索单词或翻译`,
   vault_search_clear: `清除搜索`,
   vault_search_empty: `没有与“%{query}”匹配的已保存单词`,
+  stats_search_empty: `没有与“%{query}”匹配的单词`,
   stats_title: `你的进度`,
   stats_saved: `已保存单词`,
   stats_mastered: `已掌握`,

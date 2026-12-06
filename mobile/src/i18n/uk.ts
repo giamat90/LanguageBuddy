@@ -241,6 +241,7 @@ const uk: Record<keyof typeof it, string> = {
   vault_search_placeholder: `Знайти слово або переклад`,
   vault_search_clear: `Очистити пошук`,
   vault_search_empty: `Немає збережених слів за запитом «%{query}»`,
+  stats_search_empty: `Немає слів за запитом «%{query}»`,
   stats_title: `Ваш прогрес`,
   stats_saved: `Збережені слова`,
   stats_mastered: `Засвоєні`,

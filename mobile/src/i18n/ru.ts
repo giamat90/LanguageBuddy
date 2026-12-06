@@ -241,6 +241,7 @@ const ru: Record<keyof typeof it, string> = {
   vault_search_placeholder: `Найти слово или перевод`,
   vault_search_clear: `Очистить поиск`,
   vault_search_empty: `Нет сохранённых слов по запросу «%{query}»`,
+  stats_search_empty: `Нет слов по запросу «%{query}»`,
   stats_title: `Ваш прогресс`,
   stats_saved: `Сохранённые слова`,
   stats_mastered: `Выучены`,

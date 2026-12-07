@@ -24,6 +24,7 @@ import { refreshReviewReminder } from '../services/reviewService';
 import Divider from '../components/ui/Divider';
 import NotificationSettings from '../components/ui/NotificationSettings';
 import TopicPreferences from '../components/ui/TopicPreferences';
+import LevelPreference from '../components/ui/LevelPreference';
 import PinyinSettings from '../components/ui/PinyinSettings';
 import {
   exportBackup, pickBackup, restoreBackup, RESTART_REQUIRED, backupErrorText, BackupError, type RestorePreview,
@@ -49,6 +50,7 @@ function message(err: unknown): string {
 export default function SettingsScreen() {
   const router = useRouter();
   const [busy, setBusy] = useState<null | 'export' | 'restore' | 'autobackup'>(null);
+  const cefrLevel = useUserStore((s) => s.cefrLevel);
   const nativeLanguage = useUserStore((s) => s.nativeLanguage);
   const setNativeLanguage = useUserStore((s) => s.setNativeLanguage);
 
@@ -345,7 +347,10 @@ export default function SettingsScreen() {
           <LanguagePicker value={nativeLanguage} onChange={handleLanguageChange} />
         </View>
 
-        <TopicPreferences />
+        <LevelPreference />
+
+        {/* keyed by the level: its word counts follow a level change */}
+        <TopicPreferences key={cefrLevel ?? 'none'} />
 
         <NotificationSettings />
 

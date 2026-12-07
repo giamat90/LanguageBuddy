@@ -98,6 +98,20 @@ export async function setTopicPreferences(prefs: Record<string, number>): Promis
   ]);
 }
 
+/**
+ * Change the learner's level. Takes effect from the next new daily word (today's is already
+ * stored); saved words, reviews and statistics are untouched. A value the language has no
+ * words for is coerced, never stored as it came.
+ */
+export async function setLearnerLevel(level: string): Promise<CefrLevel> {
+  const safe = coerceLevel(level);
+  const db = await getDb();
+  const profile = await fetchProfile();
+  if (!profile) throw new Error('no profile');
+  await db.runAsync('UPDATE learner_profile SET cefr_level = ? WHERE id = ?', [safe, profile.id]);
+  return safe;
+}
+
 export async function setUserNativeLanguage(lang: NativeLanguage): Promise<void> {
   const db = await getDb();
   const profile = await fetchProfile();
